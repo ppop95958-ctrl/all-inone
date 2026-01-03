@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موسوعة ꧁B1_X8꧂ الكاملة</title>
+    <style>
+        :root { --gold: #f1c40f; --bg: #0b1016; --card: rgba(255,255,255,0.07); }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: white; margin: 0; padding: 20px; text-align: center; }
+        .sig { font-size: 2.5rem; color: var(--gold); font-weight: bold; text-shadow: 0 0 20px rgba(241,196,15,0.5); }
+        
+        .search-box { max-width: 500px; margin: 20px auto; position: relative; }
+        #mainSearch { width: 100%; padding: 12px 20px; border-radius: 25px; border: 1px solid var(--gold); background: #0b1016; color: white; outline: none; }
+
+        .nav-container { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 30px 0; position: sticky; top: 10px; z-index: 1000; background: var(--bg); padding: 10px; }
+        .n-btn { padding: 10px 15px; border: 2px solid var(--gold); background: #0b1016; color: var(--gold); border-radius: 25px; cursor: pointer; font-weight: bold; transition: 0.3s; font-size: 0.85rem; }
+        .n-btn:hover, .n-btn.active { background: var(--gold); color: black; box-shadow: 0 0 15px var(--gold); }
+        
+        .grid { display: none; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; max-width: 1400px; margin: auto; }
+        .card { background: var(--card); border: 1px solid rgba(255,255,255,0.1); padding: 15px; border-radius: 12px; cursor: pointer; transition: 0.3s; font-size: 0.9rem; min-height: 50px; display: flex; align-items: center; justify-content: center; }
+        .card:hover { background: white; color: black; transform: translateY(-5px); }
+        
+        .m { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.95); justify-content:center; align-items:center; z-index:2000; }
+        .mc { background: white; color: #222; padding: 25px; border-radius: 15px; width: 90%; max-width: 450px; text-align: right; line-height: 1.6; }
+        .m-btn { display: block; width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; text-decoration: none; font-weight: bold; cursor: pointer; border: none; text-align: center; }
+        .m-go { background: #27ae60; color: white; }
+        .m-cl { background: #e74c3c; color: white; }
+        .desc-box { background: #f9f9f9; padding: 10px; border-right: 4px solid var(--gold); margin: 10px 0; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+
+    <div class="sig">꧁B1_X8꧂</div>
+    <div class="search-box">
+        <input type="text" id="mainSearch" placeholder="بحث في 300 مصدر أكاديمي..." onkeyup="filterData()">
+    </div>
+
+    <div class="nav-container">
+        <button class="n-btn active" onclick="openCat('ens', this)">🎓 المدارس العليا</button>
+        <button class="n-btn" onclick="openCat('tele', this)">🤖 بوتات تلجرام</button>
+        <button class="n-btn" onclick="openCat('ai', this)">🧠 ذكاء اصطناعي</button>
+        <button class="n-btn" onclick="openCat('dz', this)">🇩🇿 جامعات الجزائر</button>
+        <button class="n-btn" onclick="openCat('w', this)">🌍 جامعات عالمية</button>
+        <button class="n-btn" onclick="openCat('lib', this)">📚 المكتبات</button>
+    </div>
+
+    <div id="ens" class="grid" style="display:grid;"></div>
+    <div id="tele" class="grid"></div>
+    <div id="ai" class="grid"></div>
+    <div id="dz" class="grid"></div>
+    <div id="w" class="grid"></div>
+    <div id="lib" class="grid"></div>
+
+    <div id="modal" class="m">
+        <div class="mc">
+            <h3 id="mt" style="color:#0b1016;"></h3>
+            <div id="md" class="desc-box"></div>
+            <a id="ml" href="#" target="_blank" class="m-btn m-go">🌐 الانتقال للمصدر المباشر</a>
+            <button class="m-btn m-cl" onclick="closeM()">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        const names = {
+            ens: ["ENS القبة", "ENS بوزريعة", "ENS قسنطينة", "ENS وهران", "ENS سطيف", "ENS الأغواط", "ENS ورقلة", "ENS سكيكدة", "ENS مستغانم", "ENS بشار", "ENS البليدة", "ENP الحراش", "ESI واد السمار", "EPAU الحراش", "ENSV الجزائر", "ENSH البليدة", "ENSM تيبازة", "ENST الجزائر", "ESSA تلمسان", "ENSSB الجزائر", "ESB الجزائر", "ESGEE وهران", "ESSA عنابة", "ENSSM تيبازة", "ENSSEA القليعة", "ESM مستغانم", "ENSTP القبة", "ENSS القبة", "ENSA الحراش", "ESC القليعة", "EHEC القليعة", "ENSMM عنابة", "ENSM بياتة", "ESAS تلمسان", "ENSB قسنطينة", "ENSA وهران", "ENSM تيبازة", "ENST الجزائر", "ENP وهران", "ENP قسنطينة", "ENSJ الجزائر", "ESB وهران", "ESSA سطيف", "ENST باتنة", "ENSM سكيكدة", "ENSH عنابة", "ESB تلمسان", "ENSA قسنطينة", "ENST ورقلة", "ENSS بجاية"],
+            tele: ["LibGen Bot", "Nexus Search", "PDF Bot", "OCR Bot", "Math Bot", "Wolfram Alpha", "Gmail Bot", "File to Bot", "Science Bot", "Dictionary Bot", "Wikipedia Bot", "Translate Bot", "ArXiv Bot", "Scholar Bot", "Quiz Bot", "Z-Library Bot", "Udemy Bot", "Sci-Hub Bot", "Grammar Bot", "Python Bot", "Anatomy Bot", "Chemistry Bot", "Physics Bot", "Medical Bot", "Coding Bot", "Summary Bot", "APA Citation", "Brainly Bot", "Study Buddy", "Note Bot", "Flashcard Bot", "Library Genesis 2", "Universal Bot", "Course Hero", "IEEE Bot", "Book Downloader", "Language Guide", "URL Shortener", "File Converter", "Text to Speech", "Speech to Text", "Z-Bot", "Open Library", "JSTOR Bot", "Thesis Bot", "Journal Bot", "E-Book Lib", "Skillshare Bot", "Scholarcy Bot", "Semantic Scholar Bot"],
+            ai: ["ChatGPT", "Gemini", "Claude AI", "Perplexity", "Copilot", "Elicit", "Consensus", "ChatPDF", "Quillbot", "Grammarly", "Hugging Face", "Midjourney", "Jasper", "Writesonic", "Notion AI", "Character.ai", "DeepL", "Otter.ai", "Descript", "Synthesia", "RunwayML", "Gamma App", "Tome AI", "Poe", "Phind", "You.com", "SciSpace", "ResearchRabbit", "Humata AI", "Trinka", "Paperpal", "Scholarcy", "Semantic Scholar", "WolframAlpha", "Replika", "Pi AI", "Leonardo AI", "DALL-E 3", "Stable Diffusion", "Krea AI", "HeyGen", "ElevenLabs", "Lovo.ai", "Murf AI", "Fireflies.ai", "Scribe", "Bard AI", "Mubert", "AIVA", "Soundraw"],
+            dz: ["USTHB", "جامعة الجزائر 1", "جامعة الجزائر 2", "جامعة الجزائر 3", "جامعة وهران 1", "جامعة وهران 2", "جامعة قسنطينة 1", "جامعة قسنطينة 2", "جامعة قسنطينة 3", "جامعة سطيف 1", "جامعة سطيف 2", "جامعة باتنة 1", "جامعة باتنة 2", "جامعة تلمسان", "جامعة سيدي بلعباس", "جامعة عنابة", "جامعة بجاية", "جامعة تيزي وزو", "جامعة البليدة 1", "جامعة البليدة 2", "جامعة بومرداس", "جامعة الشلف", "جامعة معسكر", "جامعة مستغانم", "جامعة غليزان", "جامعة سعيدة", "جامعة تيارت", "جامعة الجلفة", "جامعة الأغواط", "جامعة المسيلة", "جامعة بسكرة", "جامعة ورقلة", "جامعة الوادي", "جامعة غرداية", "جامعة أدرار", "جامعة بشار", "جامعة تمنراست", "جامعة سكيكدة", "جامعة قالمة", "جامعة تبسة", "جامعة سوق أهراس", "جامعة أم البواقي", "جامعة خنشلة", "جامعة برج بوعريريج", "جامعة المدية", "جامعة البويرة", "جامعة تيبازة", "جامعة عين تموشنت", "جامعة خميس مليانة", "جامعة ميلة"],
+            w: ["Harvard", "Stanford", "MIT", "Oxford", "Cambridge", "Caltech", "Princeton", "Yale", "Columbia", "Chicago", "UC Berkeley", "Cornell", "UPenn", "Johns Hopkins", "UCL", "ETH Zurich", "Toronto", "Imperial College", "Tokyo", "NUS", "Tsinghua", "Peking", "McGill", "Melbourne", "Edinburgh", "King's College", "HKU", "LSE", "Michigan", "Duke", "Northwestern", "NYU", "UC San Diego", "Washington", "Wisconsin", "Texas Austin", "Sydney", "Kyoto", "Seoul National", "Sorbonne", "Munich", "Heidelberg", "TU Delft", "KU Leuven", "PSL", "ANU", "Brown", "Dartmouth", "Manchester", "Bristol"],
+            lib: ["Library of Congress", "British Library", "ASJP Algeria", "Internet Archive", "Z-Library", "Project Gutenberg", "Gallica", "Europeana", "BNE Spain", "BNF France", "DPLA", "HathiTrust", "Smithsonian", "World Digital Library", "NYPL", "Vatican Library", "DOAJ", "JSTOR", "Wiley", "Springer", "Nature", "ScienceDirect", "Scribd", "SlideShare", "Bookboon", "Free-Ebooks", "PDF Drive", "O'Reilly", "Dialnet", "Redalyc", "SciELO", "JournalSeek", "OpenEdition", "Persée", "E-Periodica", "DOAB", "OAPEN", "Project MUSE", "Jurn", "Paperity", "Troive", "SAGE", "Taylor & Francis", "Emerald", "ACM", "IEEE", "Cochrane", "BioLine", "HAL", "Zenodo"]
+        };
+
+        function getLink(cat, name) {
+            if (cat === 'tele') return "https://t.me/" + name.replace(/\s+/g, '');
+            if (cat === 'ens' || cat === 'dz') return "https://www.google.com/search?q=الموقع+الرسمي+" + encodeURIComponent(name);
+            return "https://www.google.com/search?q=" + encodeURIComponent(name);
+        }
+
+        function getDesc(cat, name) {
+            return `مصدر أكاديمي متخصص في قسم (${cat}). يوفر خدمات تعليمية وبحثية متقدمة للطلاب والباحثين بشكل مباشر.`;
+        }
+
+        function init() {
+            Object.keys(names).forEach(cat => {
+                const container = document.getElementById(cat);
+                names[cat].forEach(name => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerText = name;
+                    card.onclick = () => {
+                        document.getElementById('mt').innerText = name;
+                        document.getElementById('md').innerText = getDesc(cat, name);
+                        document.getElementById('ml').href = getLink(cat, name);
+                        document.getElementById('modal').style.display = 'flex';
+                    };
+                    container.appendChild(card);
+                });
+            });
+        }
+
+        function filterData() {
+            let val = document.getElementById('mainSearch').value.toLowerCase();
+            let allCards = document.querySelectorAll('.card');
+            document.querySelectorAll('.grid').forEach(g => g.style.display = val ? 'grid' : 'none');
+            if(!val) openCat('ens', document.querySelector('.n-btn'));
+            
+            allCards.forEach(c => {
+                c.style.display = c.innerText.toLowerCase().includes(val) ? 'flex' : 'none';
+            });
+        }
+
+        function openCat(id, btn) {
+            document.querySelectorAll('.grid').forEach(g => g.style.display = 'none');
+            document.querySelectorAll('.n-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).style.display = 'grid';
+            btn.classList.add('active');
+        }
+
+        function closeM() { document.getElementById('modal').style.display = 'none'; }
+        init();
+    </script>
+</body>
+</html>
